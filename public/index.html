@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartStudyBuddy — Smart AI Study Companion</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              500: '#4F46E5',
+              600: '#3B52E8',
+              700: '#2F44D8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- KaTeX for Math Notation -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Lucide Icons -->
+<script
+  defer
+  src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"
+  onerror="this.onerror=null;this.src='https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js';">
+</script>
+  
+
+  <!-- Marked.js for Markdown Formatting -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/css/styles.css?v=20261202-cachefix1">
+</head>
+<body class="bg-[#F8FAFC] dark:bg-[#0B0F19] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Mobile Overlay -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
+
+  <div class="flex flex-1 min-h-screen">
+    
+    <!-- ----------------- SIDEBAR ----------------- -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 flex flex-col justify-between transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0">
+      
+      <!-- Top Section -->
+      <div class="p-5 flex-1 min-h-0 overflow-y-auto flex flex-col">
+        
+        <!-- Logo & Branding -->
+        <div class="flex items-center justify-between mb-5">
+          <a href="#dashboard" data-view-target="dashboard" class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#3145DB] to-[#6366F1] flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+              <!-- Sparkling 4-point star -->
+              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-1">
+                SmartStudyBuddy
+              </h1>
+              <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">
+                LEARN SMARTER
+              </p>
+            </div>
+          </a>
+          
+          <!-- Mobile Close Button -->
+          <button id="close-sidebar-btn" class="lg:hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <div class="space-y-6">
+          <!-- Teacher Portal Sidebar (shown for teachers in Teacher Portal mode) -->
+          <div id="sidebar-teacher-nav" class="hidden space-y-4">
+            <div>
+              <p class="text-[11px] font-bold tracking-wider uppercase text-slate-400 dark:text-slate-500 px-3 mb-2">
+                TEACHER PORTAL
+              </p>
+              <nav class="space-y-1">
+                <button type="button" data-teacher-tab="overview" class="teacher-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400">
+                  <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                  <span>Overview &amp; Analytics</span>
+                </button>
+                <button type="button" data-teacher-tab="topics" class="teacher-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition">
+                  <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+                  <span>Most Searched Topics</span>
+                </button>
+                <button type="button" data-teacher-tab="students" class="teacher-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition">
+                  <i data-lucide="users" class="w-4 h-4 text-indigo-500"></i>
+                  <span>Registered Students</span>
+                </button>
+                <button type="button" data-teacher-tab="searches" class="teacher-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition">
+                  <i data-lucide="search" class="w-4 h-4 text-purple-500"></i>
+                  <span>Student Searches</span>
+                </button>
+                <button type="button" data-teacher-tab="profile" class="teacher-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition">
+                  <i data-lucide="user-round" class="w-4 h-4 text-emerald-500"></i>
+                  <span>Teacher Profile</span>
+                </button>
+              </nav>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+              <button id="teacher-use-as-student-btn" type="button" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-900/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition">
+                <span class="flex items-center gap-2.5">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                  <span>Use as a Student</span>
+                </span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Student Workspace Sidebar -->
+          <div id="sidebar-student-nav">
+            <button id="student-back-to-teacher-btn" type="button" class="hidden w-full mb-4 flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-900/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition">
+              <span class="flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                <span>Back to Teacher Portal</span>
+              </span>
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+            </button>
+            <p class="text-[11px] font-bold tracking-wider uppercase text-slate-400 dark:text-slate-500 px-3 mb-2">
+              WORKSPACE
+            </p>
+            <nav class="space-y-1">
+              
+              <!-- Dashboard Link -->
+              <a href="#dashboard" data-view-target="dashboard" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition group bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400">
+                <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                <span>Dashboard</span>
+              </a>
+
+              <!-- AI Study Assistant Link -->
+              <a href="#assistant" data-view-target="assistant" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition group">
+                <i data-lucide="sparkles" class="w-4 h-4 text-rose-500"></i>
+                <span>AI Study Assistant</span>
+              </a>
+
+              <!-- Math Solver Link -->
+              <a href="#math" data-view-target="math" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition group">
+                <span class="w-4 text-center font-bold text-sm text-indigo-600 dark:text-indigo-400">Σ</span>
+                <span>Math Solver</span>
+              </a>
+
+              <!-- Urdu & Sindhi Link -->
+              <a href="#language" data-view-target="language" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition group">
+                <i data-lucide="languages" class="w-4 h-4 text-amber-500"></i>
+                <span>Urdu & Sindhi</span>
+              </a>
+
+              <!-- MCQs & Quizzes Link -->
+              <a href="#quiz" data-view-target="quiz" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition group">
+                <i data-lucide="check-square" class="w-4 h-4 text-sky-500"></i>
+                <span>MCQs & Quizzes</span>
+              </a>
+
+              <!-- Answer Evaluator Link (From Reference Image 1 & 2) -->
+              <a href="#evaluator" data-view-target="evaluator" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition group">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                <span>Answer Evaluator</span>
+              </a>
+
+              <!-- My Progress Link (From Reference Image 1 & 2) -->
+              <a href="#progress" data-view-target="progress" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition group">
+                <i data-lucide="activity" class="w-4 h-4 text-purple-500"></i>
+                <span>My Progress</span>
+              </a>
+
+              <a href="#profile" data-view-target="profile" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition group">
+                <i data-lucide="user-round" class="w-4 h-4 text-indigo-500"></i>
+                <span>Student Profile</span>
+              </a>
+
+            </nav>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Sidebar Elements (Matches Reference Design) -->
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+        
+        <!-- Motivational Card -->
+        <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 rounded-2xl p-3.5 text-xs">
+          <div class="flex items-center gap-2 mb-1 text-indigo-600 dark:text-indigo-400 font-bold">
+            <i data-lucide="sparkle" class="w-3.5 h-3.5"></i>
+            <span>Little steps, big progress.</span>
+          </div>
+          <p class="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">
+            Stay curious, keep learning. Your future self will thank you.
+          </p>
+        </div>
+
+        <!-- Appearance Toggle -->
+        <button id="theme-toggle-btn" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+          <span>Toggle appearance</span>
+        </button>
+
+        <!-- User Profile Pill -->
+        <div class="flex items-center gap-3 px-2 pt-1">
+          <div class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center justify-center border border-indigo-200 dark:border-indigo-800">
+            <span id="portal-user-initials">SB</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p id="portal-user-name" class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">Student</p>
+            <p class="text-[10px] text-slate-400 truncate">Student portal</p>
+          </div>
+          <button id="portal-logout-btn" type="button" class="text-[11px] font-semibold text-slate-400 hover:text-rose-500" title="Sign out">Sign out</button>
+        </div>
+
+      </div>
+
+    </aside>
+
+    <!-- ----------------- MAIN CONTENT WRAPPER ----------------- -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen">
+      
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between">
+        
+        <div class="flex items-center gap-3">
+          <!-- Mobile Menu Trigger -->
+          <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Breadcrumbs -->
+          <div class="flex items-center gap-2 text-xs font-medium text-slate-400 dark:text-slate-500">
+            <span>Workspace</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            <span id="breadcrumb-current" class="text-slate-800 dark:text-slate-200 font-semibold">Dashboard</span>
+          </div>
+        </div>
+
+        <!-- Right Header Status Indicator -->
+        <div class="flex items-center gap-3">
+          <button id="app-status-pill" type="button" class="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900/40 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="app-status-label">AI Ready</span>
+          </button>
+          <button id="header-profile-btn" type="button" class="header-profile-button" aria-label="Open student profile" title="Student profile">
+            <span id="header-profile-initials" class="header-profile-avatar">SB</span>
+            <span id="header-profile-name" class="hidden sm:block max-w-28 truncate">Student</span>
+          </button>
+          <button id="header-logout-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:border-rose-200 dark:hover:border-rose-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition" title="Sign out">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span id="header-logout-label">Sign out</span>
+          </button>
+        </div>
+
+      </header>
+
+      <!-- Main Container Body -->
+      <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+        
+        <!-- API Key Notification Banner (Hidden if key is configured) -->
+        <div id="api-key-alert" class="hidden mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900/60 text-amber-900 dark:text-amber-200 shadow-sm flex items-start gap-3">
+          <i data-lucide="alert-circle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+          <div class="text-xs leading-relaxed">
+            <p class="font-bold text-sm mb-0.5">OpenAI API Key Not Detected</p>
+            <p class="text-slate-600 dark:text-amber-200/80">
+              To enable live AI generation across the features, add your <code class="bg-amber-200/50 dark:bg-amber-900/60 px-1.5 py-0.5 rounded font-mono font-bold">OPENAI_API_KEY</code> to the <code class="font-mono">.env</code> file in the project root and restart the server.
+            </p>
+          </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 1: DASHBOARD (Follows Attached Design Reference)     -->
+        <!-- ======================================================== -->
+        <section id="view-dashboard" class="view-panel active space-y-8">
+          
+          <!-- Date & Greeting Header -->
+          <div>
+            <p class="text-[11px] font-bold tracking-widest text-slate-400 uppercase mb-1" id="dashboard-date">
+              SUNDAY, NOVEMBER 1, 2026
+            </p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Make today a learning day. ✨
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Your personal space to explore, practice, and grow.
+            </p>
+          </div>
+
+          <!-- Hero Banner (Vibrant Royal Blue Gradient) -->
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#2F44D8] via-[#3B52E8] to-[#4F46E5] text-white p-6 sm:p-9 shadow-lg shadow-indigo-600/10">
+            <!-- Background Glow & Shapes -->
+            <div class="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+            <div class="absolute right-12 bottom-4 opacity-15 pointer-events-none hidden md:block">
+              <svg class="w-48 h-48 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 2a9 9 0 0 1 9 9c0 3.6-2.1 6.7-5.2 8.1-.4.2-.8.5-1 .9l-.8 2a1 1 0 0 1-1.9 0l-.8-2c-.2-.4-.6-.7-1-.9A9.01 9.01 0 0 1 3 11a9 9 0 0 1 9-9z"/>
+                <path d="M9 10h6"/>
+                <path d="M10 14h4"/>
+              </svg>
+            </div>
+
+            <div class="relative z-10 max-w-xl">
+              <span class="inline-block px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-[10px] font-bold uppercase tracking-widest text-indigo-100 mb-3 border border-white/20">
+                YOUR AI LEARNING COMPANION
+              </span>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2 leading-tight">
+                Curiosity is your superpower.
+              </h3>
+              <p class="text-indigo-100 text-sm leading-relaxed mb-6 max-w-lg">
+                Ask questions, solve problems, and build knowledge one step at a time with your personalized AI study partner.
+              </p>
+              
+              <!-- Get Started / Talk to AI Buddy button -->
+              <a href="#assistant" data-view-target="assistant" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#2F44D8] font-bold text-sm shadow-md hover:bg-indigo-50 hover:shadow-lg transition-all group">
+                <span>Talk to your AI buddy</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Section: Your Learning Tools (6 Tools in 3x2 Grid matching Reference Image 1) -->
+          <div>
+            <div class="mb-4">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+                Your learning tools
+              </h3>
+              <p class="text-xs text-slate-400">
+                Everything you need, all in one place.
+              </p>
+            </div>
+
+            <!-- Grid of 6 Feature Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              
+              <!-- 1. Math Solver Card -->
+              <a href="#math" data-view-target="math" class="group bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-indigo-400 dark:hover:border-indigo-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-100 dark:border-indigo-900/60 flex items-center justify-center font-bold text-base text-indigo-600 dark:text-indigo-400 mb-4 group-hover:scale-105 transition-transform">
+                    Σ
+                  </div>
+                  <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 tracking-wider uppercase block mb-1">
+                    AI POWERED
+                  </span>
+                  <h4 class="text-base font-bold text-slate-900 dark:text-white mb-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                    Math Solver
+                  </h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Break down difficult problems into simple steps.
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs font-semibold text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                  <span>Solve problem</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
+              </a>
+
+              <!-- 2. Urdu & Sindhi Card -->
+              <a href="#language" data-view-target="language" class="group bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-amber-400 dark:hover:border-amber-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/80 border border-amber-100 dark:border-amber-900/60 flex items-center justify-center text-amber-600 dark:text-amber-400 mb-4 group-hover:scale-105 transition-transform">
+                    <span class="font-bold text-base">文</span>
+                  </div>
+                  <span class="text-[10px] font-bold text-amber-600 dark:text-amber-400 tracking-wider uppercase block mb-1">
+                    LEARN LANGUAGES
+                  </span>
+                  <h4 class="text-base font-bold text-slate-900 dark:text-white mb-1 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                    Urdu & Sindhi
+                  </h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Build vocabulary, practice grammar, and translate.
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs font-semibold text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                  <span>Explore words</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
+              </a>
+
+              <!-- 3. MCQs & Quizzes Card -->
+              <a href="#quiz" data-view-target="quiz" class="group bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-sky-400 dark:hover:border-sky-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/80 border border-sky-100 dark:border-sky-900/60 flex items-center justify-center text-sky-600 dark:text-sky-400 mb-4 group-hover:scale-105 transition-transform">
+                    <i data-lucide="check-square" class="w-5 h-5"></i>
+                  </div>
+                  <span class="text-[10px] font-bold text-sky-600 dark:text-sky-400 tracking-wider uppercase block mb-1">
+                    TEST YOURSELF
+                  </span>
+                  <h4 class="text-base font-bold text-slate-900 dark:text-white mb-1 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                    MCQs & Quizzes
+                  </h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Practice questions and discover what you know.
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs font-semibold text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                  <span>Start quiz</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
+              </a>
+
+              <!-- 4. Answer Evaluator Card (From Reference Image 1) -->
+              <a href="#evaluator" data-view-target="evaluator" class="group bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-emerald-400 dark:hover:border-emerald-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-100 dark:border-emerald-900/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-4 group-hover:scale-105 transition-transform">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                  </div>
+                  <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 tracking-wider uppercase block mb-1">
+                    PERSONAL FEEDBACK
+                  </span>
+                  <h4 class="text-base font-bold text-slate-900 dark:text-white mb-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    Answer Evaluator
+                  </h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Get helpful feedback and improve your answers.
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs font-semibold text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                  <span>Evaluate answer</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
+              </a>
+
+              <!-- 5. AI Study Assistant Card -->
+              <a href="#assistant" data-view-target="assistant" class="group bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-400 dark:hover:border-rose-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/80 border border-rose-100 dark:border-rose-900/60 flex items-center justify-center text-rose-600 dark:text-rose-400 mb-4 group-hover:scale-105 transition-transform">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                  </div>
+                  <span class="text-[10px] font-bold text-rose-600 dark:text-rose-400 tracking-wider uppercase block mb-1">
+                    ALWAYS READY
+                  </span>
+                  <h4 class="text-base font-bold text-slate-900 dark:text-white mb-1 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+                    AI Study Assistant
+                  </h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Ask anything and learn at your own pace.
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs font-semibold text-slate-400 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+                  <span>Ask a question</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
+              </a>
+
+              <!-- 6. My Progress Card (From Reference Image 1) -->
+              <a href="#progress" data-view-target="progress" class="group bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-purple-400 dark:hover:border-purple-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/80 border border-purple-100 dark:border-purple-900/60 flex items-center justify-center text-purple-600 dark:text-purple-400 mb-4 group-hover:scale-105 transition-transform">
+                    <i data-lucide="activity" class="w-5 h-5"></i>
+                  </div>
+                  <span class="text-[10px] font-bold text-purple-600 dark:text-purple-400 tracking-wider uppercase block mb-1">
+                    YOUR JOURNEY
+                  </span>
+                  <h4 class="text-base font-bold text-slate-900 dark:text-white mb-1 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                    My Progress
+                  </h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Keep track of quiz scores and study activity.
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs font-semibold text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                  <span>View progress</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
+              </a>
+
+            </div>
+          </div>
+
+          <!-- Bottom Row: Study Tip & Ready When You Are (Matches Reference 1) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+            
+            <!-- Left Card: Study tip of the day -->
+            <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                    STUDY TIP OF THE DAY
+                  </span>
+                  <i data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                  A small habit to make learning easier:
+                </p>
+                <blockquote class="italic text-slate-800 dark:text-slate-200 text-sm leading-relaxed border-l-2 border-indigo-500 pl-3">
+                  "The beautiful thing about learning is that nobody can take it away from you."
+                </blockquote>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-5">
+                Take time for focused practice today.
+              </p>
+            </div>
+
+            <!-- Right Card: Ready when you are -->
+            <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-6 shadow-sm">
+              <div class="mb-4">
+                <h4 class="text-base font-bold text-slate-900 dark:text-white">
+                  Ready when you are
+                </h4>
+                <p class="text-xs text-slate-400">
+                  Pick up where curiosity takes you:
+                </p>
+              </div>
+
+              <div class="space-y-2">
+                <!-- Action 1: Try a math problem -->
+                <a href="#math" data-view-target="math" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition group text-xs font-semibold">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold">Σ</span>
+                    <span>Try a math problem</span>
+                  </div>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                </a>
+
+                <!-- Action 2: Take a quick quiz -->
+                <a href="#quiz" data-view-target="quiz" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 hover:bg-sky-50 dark:hover:bg-sky-950/60 text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition group text-xs font-semibold">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-lg bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 flex items-center justify-center font-bold">✓</span>
+                    <span>Take a quick quiz</span>
+                  </div>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                </a>
+
+                <!-- Action 3: Learn a new word -->
+                <a href="#language" data-view-target="language" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 hover:bg-amber-50 dark:hover:bg-amber-950/60 text-slate-700 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 transition group text-xs font-semibold">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold">文</span>
+                    <span>Learn a new word in Urdu or Sindhi</span>
+                  </div>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                </a>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- VIEW 2: AI STUDY ASSISTANT (Feature A)                   -->
+        <!-- ======================================================== -->
+        <section id="view-assistant" class="view-panel space-y-6">
+          
+          <!-- Assistant Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/80 border border-rose-100 dark:border-rose-900/60 flex items-center justify-center text-rose-600 dark:text-rose-400 shadow-sm">
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">AI Study Assistant</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Ask any academic question and receive patient, step-by-step guidance.</p>
+              </div>
+            </div>
+
+            <!-- Clear Chat Action -->
+            <button id="assistant-clear-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Clear Chat</span>
+            </button>
+          </div>
+
+          <!-- Suggested Questions (Chips) -->
+          <div id="assistant-suggestions" class="p-5 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-2xl shadow-sm">
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
+              💡 Suggested Academic Topics to Ask:
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button class="assistant-prompt-chip px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-700 hover:border-indigo-400 text-xs text-slate-700 dark:text-slate-300 transition text-left" data-prompt="Explain photosynthesis in simple terms with an example.">
+                🌿 Explain photosynthesis in simple terms
+              </button>
+              <button class="assistant-prompt-chip px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-700 hover:border-indigo-400 text-xs text-slate-700 dark:text-slate-300 transition text-left" data-prompt="How do black holes form, and what happens at the event horizon?">
+                🌌 How do black holes form?
+              </button>
+              <button class="assistant-prompt-chip px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-700 hover:border-indigo-400 text-xs text-slate-700 dark:text-slate-300 transition text-left" data-prompt="What is the difference between mitosis and meiosis?">
+                🔬 Difference between mitosis & meiosis
+              </button>
+              <button class="assistant-prompt-chip px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-700 hover:border-indigo-400 text-xs text-slate-700 dark:text-slate-300 transition text-left" data-prompt="Explain Newton's third law of motion with real-life examples.">
+                🚀 Newton's third law with examples
+              </button>
+            </div>
+          </div>
+
+          <!-- Chat Window -->
+          <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl shadow-sm flex flex-col h-[520px]">
+            
+            <!-- Message List -->
+            <div id="assistant-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+              <!-- Welcome initial message -->
+              <div class="flex gap-3 animate-bubble">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center font-bold text-xs shrink-0 self-start shadow-sm mt-0.5">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <div class="max-w-[90%] md:max-w-[80%] bg-slate-50 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700 rounded-2xl rounded-tl-sm px-5 py-4 text-slate-800 dark:text-slate-100 text-sm leading-relaxed shadow-sm">
+                  <p class="font-bold text-indigo-600 dark:text-indigo-400 mb-1">Welcome to SmartStudyBuddy!</p>
+                  <p>Hello! I am your AI Study Tutor. Ask me any science, humanities, or conceptual question, and I will break it down into easy, clear explanations with examples.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Input Bar -->
+            <div class="p-3 sm:p-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/40 rounded-b-3xl">
+              <div class="flex items-end gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-2 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 shadow-sm transition">
+                <textarea id="assistant-input" rows="1" placeholder="Ask your question here... (Press Enter to send)" class="flex-1 bg-transparent border-0 focus:ring-0 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 resize-none max-h-32 p-1.5 focus:outline-none"></textarea>
+                
+                <button id="assistant-send-btn" class="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shrink-0 shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-400 px-2 pt-2">
+                Press <kbd class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px]">Enter</kbd> to send, <kbd class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px]">Shift + Enter</kbd> for a new line.
+              </p>
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- VIEW 3: MATH SOLVER (Feature B)                          -->
+        <!-- ======================================================== -->
+        <section id="view-math" class="view-panel space-y-6">
+          
+          <!-- Header -->
+          <div class="flex items-center gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-100 dark:border-indigo-900/60 flex items-center justify-center font-bold text-xl text-indigo-600 dark:text-indigo-400 shadow-sm">
+              Σ
+            </div>
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Math Solver</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Step-by-step mathematical problem solver with clear calculations and formulas.</p>
+            </div>
+          </div>
+
+          <!-- Problem Input Card -->
+          <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 shadow-sm space-y-4">
+            
+            <div>
+              <label for="math-input" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                Enter Mathematical Problem:
+              </label>
+              <textarea id="math-input" rows="3" placeholder="e.g., Solve 2x^2 + 5x - 3 = 0, or find derivative of f(x) = x^3 - 4x + 7, or simplify (3/4) * (8/9) + 1/3" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition"></textarea>
+            </div>
+
+            <!-- Example Chips -->
+            <div>
+              <span class="text-xs font-semibold text-slate-400 block mb-2">Click to load sample problems:</span>
+              <div class="flex flex-wrap gap-2">
+                <button class="math-example-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 border border-slate-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 transition" data-problem="Solve 2x^2 + 5x - 3 = 0 using the quadratic formula.">
+                  Quadratic: 2x² + 5x - 3 = 0
+                </button>
+                <button class="math-example-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 border border-slate-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 transition" data-problem="Find the first derivative of f(x) = x^3 - 4x + 7.">
+                  Calculus: Derivative of x³ - 4x + 7
+                </button>
+                <button class="math-example-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 border border-slate-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 transition" data-problem="Simplify (3/4) * (8/9) + (1/3). Show all intermediate fraction steps.">
+                  Fractions: (3/4) × (8/9) + 1/3
+                </button>
+                <button class="math-example-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 border border-slate-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 transition" data-problem="Calculate the area and circumference of a circle with radius r = 7 cm (use π ≈ 22/7).">
+                  Geometry: Circle Area (r = 7 cm)
+                </button>
+                <button class="math-example-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 border border-slate-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 transition" data-problem="Calculate 35% of 480 and explain the calculation.">
+                  Percentage: 35% of 480
+                </button>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-3 pt-2">
+              <button id="math-solve-btn" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition disabled:opacity-50">
+                <i data-lucide="calculator" class="w-4 h-4"></i>
+                <span>Solve Problem</span>
+              </button>
+              <button id="math-clear-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm transition">
+                Clear
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Loading Indicator -->
+          <div id="math-loading-state" class="hidden p-10 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl shadow-sm text-center">
+            <div class="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+            <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Solving mathematical problem...</p>
+            <p class="text-xs text-slate-400 mt-1">Analyzing equations, generating steps, and formatting LaTeX notation.</p>
+          </div>
+
+          <!-- Empty State -->
+          <div id="math-empty-state" class="p-12 bg-white dark:bg-slate-800 border border-dashed border-slate-200 dark:border-slate-700 rounded-3xl text-center">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-2xl flex items-center justify-center mx-auto mb-3">
+              Σ
+            </div>
+            <h3 class="text-base font-bold text-slate-800 dark:text-slate-200 mb-1">Ready to Solve Math</h3>
+            <p class="text-xs text-slate-400 max-w-sm mx-auto">
+              Type any equation, algebra problem, geometry formula, or calculus question above to get an instant step-by-step breakdown.
+            </p>
+          </div>
+
+          <!-- Solution Output Area -->
+          <div id="math-output" class="hidden"></div>
+
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- VIEW 4: URDU & SINDHI LANGUAGE LEARNING (Feature C)      -->
+        <!-- ======================================================== -->
+        <section id="view-language" class="view-panel space-y-6">
+          
+          <!-- Header -->
+          <div class="flex items-center gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/80 border border-amber-100 dark:border-amber-900/60 flex items-center justify-center text-amber-600 dark:text-amber-400 font-bold text-xl shadow-sm">
+              文
+            </div>
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Urdu & Sindhi Language Learning</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Authentic native script translation, vocabulary analysis, grammar rules, and sentence construction.</p>
+            </div>
+          </div>
+
+          <!-- Mode Selector Tabs -->
+          <div class="flex flex-wrap gap-2">
+            <button class="lang-mode-tab px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition" data-mode="translate">
+              Translate (ترجمو / ترجمہ)
+            </button>
+            <button class="lang-mode-tab px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" data-mode="vocabulary">
+              Vocabulary & Meaning (لفظن جا معنيٰ)
+            </button>
+            <button class="lang-mode-tab px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" data-mode="grammar">
+              Grammar & Rules (گرامر ۽ اصطلاح)
+            </button>
+            <button class="lang-mode-tab px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" data-mode="sentences">
+              Sentence Builder (جملن جي بناوٽ)
+            </button>
+          </div>
+
+          <!-- Language Translation & Input Panel -->
+          <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 shadow-sm space-y-4">
+            
+            <!-- Direction Switcher Bar -->
+            <div class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700 rounded-2xl">
+              <span id="lang-source-label" class="text-xs font-bold text-slate-700 dark:text-slate-300 px-3">
+                Urdu (اردو)
+              </span>
+
+              <button id="lang-swap-btn" type="button" class="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-950 text-indigo-600 dark:text-indigo-400 transition shadow-sm" title="Swap direction">
+                <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+              </button>
+
+              <span id="lang-target-label" class="text-xs font-bold text-slate-700 dark:text-slate-300 px-3">
+                Sindhi (سنڌي)
+              </span>
+            </div>
+
+            <!-- Native Input Textarea with RTL support -->
+            <div>
+              <textarea id="lang-input" dir="rtl" rows="3" placeholder="اردو عبارت، جملہ یا لفظ یہاں لکھیں..." class="w-full font-urdu bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 text-base text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition"></textarea>
+            </div>
+
+            <!-- Sample Chips (Native Script) -->
+            <div>
+              <span class="text-xs font-semibold text-slate-400 block mb-2">Try sample sentences in native scripts:</span>
+              <div class="flex flex-wrap gap-2" dir="rtl">
+                <button class="lang-sample-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-amber-50 dark:hover:bg-amber-950/60 hover:text-amber-700 border border-slate-200/60 dark:border-slate-700 text-xs font-urdu text-slate-700 dark:text-slate-300 transition" data-dir="urdu-to-sindhi" data-text="تعلیم ہر انسان کا بنیادی حق ہے۔">
+                  اردو: تعلیم ہر انسان کا بنیادی حق ہے۔
+                </button>
+                <button class="lang-sample-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-amber-50 dark:hover:bg-amber-950/60 hover:text-amber-700 border border-slate-200/60 dark:border-slate-700 text-xs font-urdu text-slate-700 dark:text-slate-300 transition" data-dir="urdu-to-sindhi" data-text="محنت کامیابی کی کنجی ہے۔">
+                  اردو: محنت کامیابی کی کنجی ہے۔
+                </button>
+                <button class="lang-sample-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-amber-50 dark:hover:bg-amber-950/60 hover:text-amber-700 border border-slate-200/60 dark:border-slate-700 text-xs font-sindhi text-slate-700 dark:text-slate-300 transition" data-dir="sindhi-to-urdu" data-text="علم حاصل ڪرڻ هر انسان جو بنيادي حق آهي.">
+                  سنڌي: علم حاصل ڪرڻ هر انسان جو بنيادي حق آهي.
+                </button>
+                <button class="lang-sample-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-amber-50 dark:hover:bg-amber-950/60 hover:text-amber-700 border border-slate-200/60 dark:border-slate-700 text-xs font-sindhi text-slate-700 dark:text-slate-300 transition" data-dir="sindhi-to-urdu" data-text="سنڌوءَ جي تهذيب دنيا جي قديم ترين تهذيبن مان هڪ آهي.">
+                  سنڌي: سنڌوءَ جي تهذيب دنيا جي قديم ترين تهذيبن مان هڪ آهي.
+                </button>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-3 pt-2">
+              <button id="lang-action-btn" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-sm transition disabled:opacity-50">
+                <span>Translate & Analyze</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </button>
+              <button id="lang-clear-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm transition">
+                Clear
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Loading State -->
+          <div id="lang-loading-state" class="hidden p-10 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl shadow-sm text-center">
+            <div class="w-12 h-12 border-4 border-amber-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+            <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Analyzing language & typography...</p>
+            <p class="text-xs text-slate-400 mt-1">Cross-referencing Urdu and Sindhi grammar, authentic native scripts, and vocabulary roots.</p>
+          </div>
+
+          <!-- Empty State -->
+          <div id="lang-empty-state" class="p-12 bg-white dark:bg-slate-800 border border-dashed border-slate-200 dark:border-slate-700 rounded-3xl text-center">
+            <div class="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 font-bold text-2xl flex items-center justify-center mx-auto mb-3">
+              文
+            </div>
+            <h3 class="text-base font-bold text-slate-800 dark:text-slate-200 mb-1">Urdu & Sindhi Companion</h3>
+            <p class="text-xs text-slate-400 max-w-md mx-auto">
+              Translate sentences between Urdu and Sindhi, explore word meanings, understand grammatical inflections, and construct sentences in genuine native scripts.
+            </p>
+          </div>
+
+          <!-- Language Output Area -->
+          <div id="lang-output" class="hidden"></div>
+
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- VIEW 5: MCQs & QUIZZES (Feature D)                       -->
+        <!-- ======================================================== -->
+        <section id="view-quiz" class="view-panel space-y-6">
+          
+          <!-- Header -->
+          <div class="flex items-center gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div class="w-12 h-12 rounded-2xl bg-sky-50 dark:bg-sky-950/80 border border-sky-100 dark:border-sky-900/60 flex items-center justify-center text-sky-600 dark:text-sky-400 shadow-sm">
+              <i data-lucide="check-square" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">MCQs & Quizzes</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Generate interactive quizzes on any topic, test your knowledge, and review in-depth explanations.</p>
+            </div>
+          </div>
+
+          <!-- 1. QUIZ CONFIGURATION VIEW -->
+          <div id="quiz-config-view" class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+            
+            <!-- Error Banner -->
+            <div id="quiz-error-banner" class="hidden p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900/60 text-amber-900 dark:text-amber-200 text-xs shadow-sm flex items-start gap-3">
+              <i data-lucide="alert-circle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+              <div id="quiz-error-text" class="flex-1 leading-relaxed"></div>
+            </div>
+
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700/60">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Configure Your Quiz</h3>
+                <p class="text-xs text-slate-400">Select your parameters and specify the exact concepts or chapters to cover.</p>
+              </div>
+            </div>
+
+            <!-- Dropdowns Row (Subject, Difficulty, Total MCQs) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              
+              <!-- 1. Subject Dropdown -->
+              <div>
+                <label for="quiz-subject-select" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                  1. Subject:
+                </label>
+                <select id="quiz-subject-select" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500 font-medium">
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Science">General Science</option>
+                  <option value="Computer Science">Computer Science & Programming</option>
+                  <option value="Physics">Physics</option>
+                  <option value="Chemistry">Chemistry</option>
+                  <option value="Biology">Biology</option>
+                  <option value="General Knowledge">General Knowledge</option>
+                  <option value="Custom">Custom / Other</option>
+                </select>
+              </div>
+
+              <!-- 2. Difficulty Dropdown -->
+              <div>
+                <label for="quiz-difficulty-select" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                  2. Difficulty Level:
+                </label>
+                <select id="quiz-difficulty-select" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500 font-medium">
+                  <option value="Easy">Easy (Foundational Concepts)</option>
+                  <option value="Medium" selected>Medium (Standard & Conceptual)</option>
+                  <option value="Hard">Hard (Advanced & Analytical)</option>
+                </select>
+              </div>
+
+              <!-- 3. Total MCQs Dropdown -->
+              <div>
+                <label for="quiz-count-select" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                  3. Total Number of MCQs:
+                </label>
+                <select id="quiz-count-select" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500 font-medium">
+                  <option value="5" selected>5 MCQs (Quick Review)</option>
+                  <option value="10">10 MCQs (Standard Test)</option>
+                  <option value="15">15 MCQs (Comprehensive Mastery)</option>
+                  <option value="20">20 MCQs (Full Mock Exam)</option>
+                </select>
+              </div>
+
+            </div>
+
+            <!-- Quiz Details / Topics Box (Full-width Text Box) -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label for="quiz-details-input" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  4. Quiz Details, Specific Topics or Chapter Notes:
+                </label>
+                <span class="text-[11px] text-slate-400 font-medium">Detailed focus for AI generator</span>
+              </div>
+              <textarea id="quiz-details-input" rows="4" placeholder="Enter all the details needed for your quiz... (e.g., Focus on Newton's Three Laws, momentum conservation, gravitational pull, friction calculations; include 2 conceptual and 3 numerical questions from Chapter 3)" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition"></textarea>
+            </div>
+
+            <!-- Quick Preset Chips for Details -->
+            <div>
+              <span class="text-xs font-semibold text-slate-400 block mb-2">Click to load sample quiz requirements:</span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="quiz-sample-topic-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 border border-slate-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 transition" data-sub="Physics" data-diff="Medium" data-count="5" data-details="Kinematics and Dynamics: Newton's Laws of Motion, friction, momentum conservation, and projectile motion.">
+                  Physics: Newton's Laws & Dynamics
+                </button>
+                <button type="button" class="quiz-sample-topic-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 border border-slate-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 transition" data-sub="Mathematics" data-diff="Medium" data-count="5" data-details="Quadratic equations, discriminant analysis, factoring, and roots of quadratic polynomials.">
+                  Math: Quadratic Equations
+                </button>
+                <button type="button" class="quiz-sample-topic-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 border border-slate-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 transition" data-sub="Biology" data-diff="Easy" data-count="5" data-details="Cell biology: plant vs animal cells, organelles, cell membrane, mitosis, and cellular respiration.">
+                  Biology: Cell Organelles & Mitosis
+                </button>
+                <button type="button" class="quiz-sample-topic-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 border border-slate-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 transition" data-sub="Computer Science" data-diff="Hard" data-count="5" data-details="Data structures and algorithms: Binary Search Trees, Big-O time complexities, recursion vs iteration.">
+                  CS: Data Structures & Big-O
+                </button>
+              </div>
+            </div>
+
+            <!-- Start Button -->
+            <button id="quiz-generate-btn" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+              <span>Generate Quiz 🚀</span>
+            </button>
+
+          </div>
+
+          <!-- Loading State for Quiz Generation -->
+          <div id="quiz-loading-view" class="hidden p-12 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl shadow-sm text-center">
+            <div class="w-12 h-12 border-4 border-sky-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+            <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Generating Academic Quiz...</p>
+            <p class="text-xs text-slate-400 mt-1">Creating high-quality multiple choice questions, validating 4 options per question, and preparing explanations.</p>
+          </div>
+
+          <!-- 2. QUIZ SESSION VIEW (Interactive Questions) -->
+          <div id="quiz-session-view" class="hidden space-y-6">
+            
+            <!-- Top Progress & Tracker -->
+            <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-2">
+                <span id="quiz-topic-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900">
+                  Topic
+                </span>
+                <span id="quiz-difficulty-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                  Medium
+                </span>
+              </div>
+
+              <!-- Question Counter & Progress Bar -->
+              <div class="flex-1 max-w-xs">
+                <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+                  <span id="quiz-progress-label">Question 1 of 5</span>
+                </div>
+                <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                  <div id="quiz-progress-bar" class="bg-indigo-600 h-full rounded-full transition-all duration-300" style="width: 20%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question Navigator Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1" id="quiz-question-pills"></div>
+
+            <!-- Question Card -->
+            <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+              
+              <div>
+                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider block mb-2">Question Prompt</span>
+                <h3 id="quiz-question-text" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
+                  Loading question...
+                </h3>
+              </div>
+
+              <!-- 4 Selectable Options Container -->
+              <div id="quiz-options-container" class="space-y-3"></div>
+
+              <!-- Navigation Controls -->
+              <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-700">
+                <button id="quiz-prev-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  <span>Previous</span>
+                </button>
+
+                <div class="flex items-center gap-2">
+                  <button id="quiz-next-btn" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                    <span>Next</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+
+                  <button id="quiz-submit-btn" class="hidden inline-flex items-center gap-1.5 px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                    <span>Submit Quiz</span>
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- 3. UNANSWERED WARNING MODAL -->
+          <div id="quiz-warning-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 max-w-md w-full shadow-2xl animate-bubble">
+              <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xl mb-4">
+                ⚠️
+              </div>
+              <h4 class="text-base font-bold text-slate-900 dark:text-white mb-2">Unanswered Questions</h4>
+              <p id="quiz-warning-text" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                You have unanswered questions. Are you sure you want to submit your quiz?
+              </p>
+              <div class="flex items-center justify-end gap-3">
+                <button id="quiz-warning-cancel" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                  Review Questions
+                </button>
+                <button id="quiz-warning-confirm" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                  Submit Anyway
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. QUIZ RESULTS & DETAILED REVIEW VIEW -->
+          <div id="quiz-results-view" class="hidden space-y-6">
+            
+            <!-- Hero Score Card -->
+            <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 sm:p-8 shadow-sm">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                  <div id="quiz-result-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 mb-3">
+                    Assessment Completed
+                  </div>
+                  <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-1">
+                    Quiz Results
+                  </h3>
+                  <p class="text-xs text-slate-400">Review your overall performance and deep-dive into each question below.</p>
+                </div>
+
+                <!-- Score Badges Grid -->
+                <div class="flex items-center gap-4">
+                  <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900/60 text-center min-w-[100px]">
+                    <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 block mb-0.5">SCORE</span>
+                    <span id="quiz-result-score" class="text-2xl font-black text-indigo-700 dark:text-indigo-300">4 / 5</span>
+                  </div>
+
+                  <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-900/60 text-center min-w-[100px]">
+                    <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 block mb-0.5">ACCURACY</span>
+                    <span id="quiz-result-percent" class="text-2xl font-black text-emerald-700 dark:text-emerald-300">80%</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mini Stats & Actions -->
+              <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4 text-xs font-semibold text-slate-500">
+                  <span class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span>Correct: <strong id="quiz-result-correct" class="text-slate-800 dark:text-slate-200">4</strong></span>
+                  </span>
+                  <span class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                    <span>Incorrect: <strong id="quiz-result-incorrect" class="text-slate-800 dark:text-slate-200">1</strong></span>
+                  </span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2">
+                  <button id="quiz-share-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                    <span>Share Results</span>
+                  </button>
+                  <button id="quiz-retry-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>Retry Quiz</span>
+                  </button>
+                  <button id="quiz-new-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>New Quiz</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detailed Question-by-Question Review -->
+            <div>
+              <h4 class="text-base font-bold text-slate-900 dark:text-white mb-3">
+                Question Breakdown & Explanations
+              </h4>
+              <div id="quiz-review-list" class="space-y-4"></div>
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- VIEW 6: ANSWER EVALUATOR (Feature 5 / Sixth Tool)        -->
+        <!-- ======================================================== -->
+        <section id="view-evaluator" class="view-panel space-y-6">
+          
+          <!-- Header -->
+          <div class="flex items-center gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-100 dark:border-emerald-900/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-sm">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Answer Evaluator</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Get constructive feedback, rubric scoring, identified conceptual gaps, and exemplary model answers.</p>
+            </div>
+          </div>
+
+          <!-- Evaluation Form -->
+          <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
+            
+            <!-- Question Prompt Field -->
+            <div>
+              <label for="eval-question-input" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                1. Question or Assignment Prompt:
+              </label>
+              <input type="text" id="eval-question-input" placeholder="e.g., Explain the role of chlorophyll in photosynthesis." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-emerald-500 transition">
+            </div>
+
+            <!-- Student Answer Field -->
+            <div>
+              <label for="eval-answer-input" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+                2. Your Written Answer:
+              </label>
+              <textarea id="eval-answer-input" rows="4" placeholder="Write or paste your answer here as you would on an exam..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-emerald-500 transition"></textarea>
+            </div>
+
+            <!-- Quick Sample Chips -->
+            <div>
+              <span class="text-xs font-semibold text-slate-400 block mb-2">Click to load sample question & answer:</span>
+              <div class="flex flex-wrap gap-2">
+                <button class="eval-sample-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 border border-slate-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 transition" data-q="What is the greenhouse effect and why is it important?" data-a="The greenhouse effect is when gases like CO2 trap heat in the atmosphere. Without it the Earth would be too cold for life, but too much makes global warming.">
+                  Sample: Greenhouse Effect
+                </button>
+                <button class="eval-sample-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 border border-slate-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 transition" data-q="Explain Newton's First Law of Motion." data-a="An object stays still or keeps moving at constant speed unless an outside unbalanced force acts on it. This is also called inertia.">
+                  Sample: Newton's First Law
+                </button>
+                <button class="eval-sample-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:text-emerald-700 border border-slate-200/60 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 transition" data-q="What is the difference between speed and velocity?" data-a="Speed is how fast something moves. Velocity is speed with a direction, so velocity is a vector quantity.">
+                  Sample: Speed vs Velocity
+                </button>
+              </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex items-center gap-3 pt-2">
+              <button id="eval-submit-btn" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition disabled:opacity-50">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>Evaluate My Answer</span>
+              </button>
+              <button id="eval-clear-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm transition">
+                Clear
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Loading State -->
+          <div id="eval-loading-state" class="hidden p-12 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl shadow-sm text-center">
+            <div class="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+            <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Evaluating Your Answer...</p>
+            <p class="text-xs text-slate-400 mt-1">Analyzing conceptual accuracy, structure, terminology, and creating an exemplary model answer.</p>
+          </div>
+
+          <!-- Empty State -->
+          <div id="eval-empty-state" class="p-12 bg-white dark:bg-slate-800 border border-dashed border-slate-200 dark:border-slate-700 rounded-3xl text-center">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 font-bold text-2xl flex items-center justify-center mx-auto mb-3">
+              ✓
+            </div>
+            <h3 class="text-base font-bold text-slate-800 dark:text-slate-200 mb-1">Personal Exam Feedback</h3>
+            <p class="text-xs text-slate-400 max-w-sm mx-auto">
+              Paste any test question and your answer above to get detailed rubric scores, identified strengths, missing points, and top-scoring model answers.
+            </p>
+          </div>
+
+          <!-- Output Feedback -->
+          <div id="eval-output" class="hidden"></div>
+
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- VIEW 7: MY PROGRESS (Feature 6 / Learning Analytics)     -->
+        <!-- ======================================================== -->
+        <section id="view-progress" class="view-panel space-y-6">
+          
+          <!-- Header -->
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950/80 border border-purple-100 dark:border-purple-900/60 flex items-center justify-center text-purple-600 dark:text-purple-400 shadow-sm">
+                <i data-lucide="activity" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">My Progress</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Keep track of quiz scores, study streak, and subject activity.</p>
+              </div>
+            </div>
+
+            <!-- Reset Button -->
+            <button id="progress-reset-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/60 hover:text-rose-600 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset Stats</span>
+            </button>
+          </div>
+
+          <!-- Stats Hero Cards Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+            
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm text-center">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">STREAK</span>
+              <span id="progress-streak-count" class="text-xl font-black text-indigo-600 dark:text-indigo-400">1 Day</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm text-center">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">QUIZZES</span>
+              <span id="progress-quiz-count" class="text-xl font-black text-sky-600 dark:text-sky-400">0</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm text-center">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">ACCURACY</span>
+              <span id="progress-quiz-accuracy" class="text-xl font-black text-emerald-600 dark:text-emerald-400">0%</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm text-center">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">MATH SOLVED</span>
+              <span id="progress-math-count" class="text-xl font-black text-indigo-700 dark:text-indigo-300">0</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm text-center">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">LANG WORDS</span>
+              <span id="progress-lang-count" class="text-xl font-black text-amber-600 dark:text-amber-400">0</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm text-center">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">EVALUATED</span>
+              <span id="progress-eval-count" class="text-xl font-black text-purple-600 dark:text-purple-400">0</span>
+            </div>
+
+          </div>
+
+          <!-- Progress Details Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            
+            <!-- Subject Performance Bars -->
+            <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 shadow-sm">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                <i data-lucide="bar-chart-2" class="w-4 h-4 text-indigo-600"></i>
+                <span>Subject Mastery (Quiz Accuracy)</span>
+              </h3>
+              <div id="progress-subject-list" class="space-y-3.5"></div>
+            </div>
+
+            <!-- Recent Activity Feed -->
+            <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 shadow-sm">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-purple-600"></i>
+                <span>Recent Learning Activity</span>
+              </h3>
+              <div id="progress-activity-list" class="space-y-2.5"></div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <section id="view-profile" class="view-panel space-y-6">
+          <div class="flex items-center gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-100 dark:border-indigo-900/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-sm">
+              <i data-lucide="user-round" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Student Profile</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Manage your account details and see your saved learning activity.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 sm:p-8 shadow-sm">
+              <div class="flex items-center gap-4 pb-6 border-b border-slate-100 dark:border-slate-700">
+                <div id="profile-initials" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xl font-extrabold shadow-md">—</div>
+                <div class="min-w-0">
+                  <h3 id="profile-display-name" class="text-lg font-extrabold text-slate-900 dark:text-white truncate">Student</h3>
+                  <span id="profile-account-type" class="inline-flex mt-1 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">Student account</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-5">
+                <div class="profile-detail-card"><span>Email</span><strong id="profile-email">—</strong></div>
+                <div class="profile-detail-card"><span>Member since</span><strong id="profile-created-at">—</strong></div>
+              </div>
+
+              <form id="portal-profile-form" class="space-y-3">
+                <label id="profile-name-field" class="block text-xs font-bold text-slate-500 dark:text-slate-400">Display name
+                  <input id="profile-name-input" type="text" minlength="2" maxlength="80" required class="portal-auth-input mt-1.5" autocomplete="name">
+                </label>
+                <div class="flex items-center gap-3">
+                  <button id="profile-save-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Save profile</button>
+                  <span id="profile-save-message" class="text-xs text-emerald-600" role="status"></span>
+                </div>
+              </form>
+
+              <div id="profile-security-card" class="mt-7 pt-6 border-t border-slate-100 dark:border-slate-700">
+                <div class="mb-4">
+                  <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Password & security</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Use a unique password with at least 8 characters. Changing it signs out other active sessions.</p>
+                </div>
+                <form id="portal-password-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 sm:col-span-2">Current password
+                    <input id="profile-current-password" type="password" autocomplete="current-password" required class="portal-auth-input mt-1.5" placeholder="Enter current password">
+                  </label>
+                  <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">New password
+                    <input id="profile-new-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" class="portal-auth-input mt-1.5" placeholder="At least 8 characters">
+                  </label>
+                  <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Confirm new password
+                    <input id="profile-confirm-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" class="portal-auth-input mt-1.5" placeholder="Repeat new password">
+                  </label>
+                  <div class="sm:col-span-2 flex flex-wrap items-center gap-3 pt-1">
+                    <button id="profile-password-save-btn" type="submit" class="px-5 py-2.5 rounded-xl border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">Change password</button>
+                    <span id="profile-password-message" class="text-xs" role="status"></span>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <aside class="bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6">
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-1">Learning history</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Saved sessions in this profile</p>
+              <div class="space-y-2.5 text-xs">
+                <div class="flex justify-between"><span>Study chats</span><strong id="profile-count-assistant">0</strong></div>
+                <div class="flex justify-between"><span>Math solutions</span><strong id="profile-count-math">0</strong></div>
+                <div class="flex justify-between"><span>Language practice</span><strong id="profile-count-language">0</strong></div>
+                <div class="flex justify-between"><span>Quizzes</span><strong id="profile-count-quiz">0</strong></div>
+                <div class="flex justify-between"><span>Answer reviews</span><strong id="profile-count-evaluator">0</strong></div>
+              </div>
+              <div id="profile-account-card" class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Your history and profile are saved with your student account.</p>
+              </div>
+              <div id="profile-upgrade-card" class="hidden mt-5 pt-4 border-t border-slate-200 dark:border-slate-700">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mb-3">Guest activity stays in this browser. Create an account to save future history privately with your profile. Existing guest history will not transfer.</p>
+                <button id="portal-profile-signup" type="button" class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Create student account</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 9: TEACHER PORTAL (Student Searches & Analytics)    -->
+        <!-- ======================================================== -->
+        <section id="view-teacher" class="view-panel space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-100 dark:border-indigo-900/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-sm">
+                <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Teacher Portal</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Monitor what students searched, review full sessions, and track class &amp; subject analytics.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="teacher-export-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export CSV</span>
+              </button>
+              <button id="teacher-refresh-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <p id="teacher-error-banner" class="hidden p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/60 text-xs font-semibold text-rose-700 dark:text-rose-300" role="alert"></p>
+
+          <!-- Panel 1: Overview & Analytics -->
+          <div data-teacher-panel="overview" class="space-y-6">
+            <!-- Summary KPI Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+              <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm text-center">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">STUDENTS</span>
+                <span id="teacher-stat-students" class="text-xl font-black text-indigo-600 dark:text-indigo-400">0</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm text-center">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">ACTIVE (7D)</span>
+                <span id="teacher-stat-active" class="text-xl font-black text-emerald-600 dark:text-emerald-400">0</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm text-center">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">SEARCHES</span>
+                <span id="teacher-stat-searches" class="text-xl font-black text-purple-600 dark:text-purple-400">0</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm text-center">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">QUIZZES</span>
+                <span id="teacher-stat-quizzes" class="text-xl font-black text-sky-600 dark:text-sky-400">0</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm text-center">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">CLASS ACCURACY</span>
+                <span id="teacher-stat-accuracy" class="text-xl font-black text-indigo-700 dark:text-indigo-300">0%</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm text-center">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">STRUGGLING</span>
+                <span id="teacher-stat-struggling" class="text-xl font-black text-rose-600 dark:text-rose-400">0</span>
+              </div>
+            </div>
+
+            <!-- Tool Usage Breakdown -->
+            <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-5 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i>
+                  <span>Activity by Learning Tool</span>
+                </h3>
+                <span class="text-[11px] text-slate-400">Click any tool to jump to student searches · Guest browser sessions are local-only</span>
+              </div>
+              <div id="teacher-tool-breakdown" class="flex flex-wrap gap-2.5"></div>
+            </div>
+
+            <!-- Class Subject Mastery & Struggling Areas -->
+            <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 shadow-sm">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
+                <i data-lucide="bar-chart-2" class="w-4 h-4 text-indigo-600"></i>
+                <span>Class Subject Mastery &amp; Struggling Areas</span>
+              </h3>
+              <p class="text-[11px] text-slate-400 mb-4">Subjects below 70% accuracy are flagged so you know where students need extra support.</p>
+              <div id="teacher-subject-mastery" class="space-y-3.5"></div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Most Searched Topics -->
+          <div data-teacher-panel="topics" class="hidden bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
+              <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+              <span>Most Searched Topics &amp; Queries</span>
+            </h3>
+            <p class="text-[11px] text-slate-400 mb-4">Top questions, math problems, language lookups, and quiz topics across all students. Click any topic to view matching searches.</p>
+            <div id="teacher-top-topics" class="space-y-2"></div>
+          </div>
+
+          <!-- Panel 3: Registered Students -->
+          <div data-teacher-panel="students" class="hidden bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i>
+              <span>Registered Students</span>
+            </h3>
+            <div id="teacher-reset-code-banner" class="hidden mb-4 p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <p id="teacher-reset-code-text" class="text-indigo-900 dark:text-indigo-200 font-medium"></p>
+              <button id="teacher-reset-code-copy" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">Copy code</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-200/80 dark:border-slate-700">
+                    <th class="pb-2.5 pr-4">Student</th>
+                    <th class="pb-2.5 px-3">Streak</th>
+                    <th class="pb-2.5 px-3">Searches</th>
+                    <th class="pb-2.5 px-3">Quizzes</th>
+                    <th class="pb-2.5 px-3">Weakest Subject</th>
+                    <th class="pb-2.5 pl-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="teacher-students-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel 4: Student Search & Activity Log -->
+          <div id="teacher-activity-card" data-teacher-panel="searches" class="hidden bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="search" class="w-4 h-4 text-purple-600"></i>
+                  <span>Student Search &amp; Activity Log</span>
+                </h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">See the exact prompts, problems, translations, quizzes, and answers each student submitted.</p>
+              </div>
+              <span id="teacher-activity-count" class="text-xs font-bold text-slate-400">0 results</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <input id="teacher-search-input" type="search" placeholder="Search by student name, email, or searched topic/question..." class="md:col-span-5 portal-auth-input !py-2.5 !text-xs">
+              <select id="teacher-student-filter" class="md:col-span-3 portal-auth-input !py-2.5 !text-xs">
+                <option value="all">All students</option>
+              </select>
+              <select id="teacher-feature-filter" class="md:col-span-3 portal-auth-input !py-2.5 !text-xs">
+                <option value="all">All learning tools</option>
+                <option value="assistant">AI Study Assistant</option>
+                <option value="math">Math Solver</option>
+                <option value="language">Urdu &amp; Sindhi</option>
+                <option value="quiz">MCQs &amp; Quizzes</option>
+                <option value="evaluator">Answer Evaluator</option>
+              </select>
+              <button id="teacher-clear-filters-btn" type="button" class="md:col-span-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">Clear</button>
+            </div>
+
+            <div id="teacher-activity-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Panel 5: Teacher Profile & Portal Metrics Summary -->
+          <div data-teacher-panel="profile" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 sm:p-8 shadow-sm">
+              <div class="flex items-center gap-4 pb-6 border-b border-slate-100 dark:border-slate-700">
+                <div id="teacher-profile-initials" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xl font-extrabold shadow-md">—</div>
+                <div class="min-w-0">
+                  <h3 id="teacher-profile-display-name" class="text-lg font-extrabold text-slate-900 dark:text-white truncate">Teacher</h3>
+                  <span class="inline-flex mt-1 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">Teacher account</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-5">
+                <div class="profile-detail-card"><span>Email</span><strong id="teacher-profile-email">—</strong></div>
+                <div class="profile-detail-card"><span>Member since</span><strong id="teacher-profile-created-at">—</strong></div>
+              </div>
+
+              <form id="teacher-profile-form" class="space-y-3">
+                <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Display name
+                  <input id="teacher-profile-name-input" type="text" minlength="2" maxlength="80" required class="portal-auth-input mt-1.5" autocomplete="name">
+                </label>
+                <div class="flex items-center gap-3">
+                  <button id="teacher-profile-save-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Save profile</button>
+                  <span id="teacher-profile-save-message" class="text-xs text-emerald-600" role="status"></span>
+                </div>
+              </form>
+
+              <div class="mt-7 pt-6 border-t border-slate-100 dark:border-slate-700">
+                <div class="mb-4">
+                  <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Password &amp; security</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Update your teacher password here, or use your <code class="font-mono">TEACHER_ACCESS_CODE</code> on the sign-in screen if you ever forget it.</p>
+                </div>
+                <form id="teacher-password-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 sm:col-span-2">Current password
+                    <input id="teacher-current-password" type="password" autocomplete="current-password" required class="portal-auth-input mt-1.5" placeholder="Enter current password">
+                  </label>
+                  <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">New password
+                    <input id="teacher-new-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" class="portal-auth-input mt-1.5" placeholder="At least 8 characters">
+                  </label>
+                  <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Confirm new password
+                    <input id="teacher-confirm-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" class="portal-auth-input mt-1.5" placeholder="Repeat new password">
+                  </label>
+                  <div class="sm:col-span-2 flex flex-wrap items-center gap-3 pt-1">
+                    <button id="teacher-password-save-btn" type="submit" class="px-5 py-2.5 rounded-xl border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">Change password</button>
+                    <span id="teacher-password-message" class="text-xs" role="status"></span>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <aside class="bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700 rounded-3xl p-6 space-y-5">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-1">Portal Metrics Summary</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">All left-sidebar metrics at a glance</p>
+              </div>
+
+              <div class="space-y-2.5 text-xs">
+                <div class="flex justify-between items-center"><span>Registered students</span><strong id="teacher-profile-metric-students">0</strong></div>
+                <div class="flex justify-between items-center"><span>Active students (7d)</span><strong id="teacher-profile-metric-active">0</strong></div>
+                <div class="flex justify-between items-center"><span>Total student searches</span><strong id="teacher-profile-metric-searches">0</strong></div>
+                <div class="flex justify-between items-center"><span>Completed quizzes</span><strong id="teacher-profile-metric-quizzes">0</strong></div>
+                <div class="flex justify-between items-center"><span>Class quiz accuracy</span><strong id="teacher-profile-metric-accuracy">0%</strong></div>
+                <div class="flex justify-between items-center"><span>Struggling subjects</span><strong id="teacher-profile-metric-struggling" class="text-rose-600 dark:text-rose-400">0</strong></div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-200 dark:border-slate-700 space-y-2">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Top Searched Topics</p>
+                <div id="teacher-profile-top-topics" class="space-y-1.5 text-xs"></div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-200 dark:border-slate-700 grid grid-cols-2 gap-2">
+                <button type="button" data-teacher-profile-jump="overview" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition">Overview</button>
+                <button type="button" data-teacher-profile-jump="topics" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition">Top Topics</button>
+                <button type="button" data-teacher-profile-jump="students" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition">Students</button>
+                <button type="button" data-teacher-profile-jump="searches" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition">Searches</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Footer -->
+      <footer class="border-t border-slate-200/80 dark:border-slate-800 py-6 px-4 text-center text-xs text-slate-400">
+        <p>SmartStudyBuddy — Smart AI Study Companion. Your history and progress stay with your account or this guest browser.</p>
+      </footer>
+
+    </div>
+
+  </div>
+
+  <!-- Teacher Session Inspector Modal -->
+  <div id="teacher-record-modal" class="hidden fixed inset-0 z-[110] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="teacher-modal-title" class="text-sm font-extrabold text-slate-900 dark:text-white truncate">Session Details</h3>
+          <p id="teacher-modal-subtitle" class="text-[11px] text-slate-400 truncate"></p>
+        </div>
+        <button id="teacher-modal-close" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition" aria-label="Close session inspector">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="teacher-modal-body" class="p-6 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <div id="portal-auth-gate" class="hidden portal-auth-overlay">
+    <div class="portal-auth-card">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl font-black">✦</div>
+        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs font-bold" role="tablist" aria-label="Portal role">
+          <button id="portal-role-student" type="button" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition">Student</button>
+          <button id="portal-role-teacher" type="button" class="px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition">Teacher</button>
+        </div>
+      </div>
+      <h1 id="portal-auth-heading" class="text-2xl font-extrabold text-slate-900 dark:text-white">Welcome back</h1>
+      <p id="portal-auth-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-2 mb-6">Sign in to continue to your learning workspace.</p>
+      <form id="portal-auth-form" class="space-y-4">
+        <label id="portal-name-field" class="hidden block text-xs font-semibold text-slate-600 dark:text-slate-300">Your name
+          <input id="portal-name-input" type="text" autocomplete="name" minlength="2" maxlength="80" class="portal-auth-input mt-1.5" placeholder="Full name">
+        </label>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Email address
+          <input id="portal-auth-email" type="email" autocomplete="email" required maxlength="254" class="portal-auth-input mt-1.5" placeholder="you@example.com">
+        </label>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <span class="flex items-center justify-between gap-2">
+            <span>Password</span>
+            <button id="portal-forgot-btn" type="button" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400">Forgot password?</button>
+          </span>
+          <input id="portal-auth-password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" class="portal-auth-input mt-1.5" placeholder="At least 8 characters">
+        </label>
+        <label id="portal-teacher-code-field" class="hidden block text-xs font-semibold text-slate-600 dark:text-slate-300">Teacher access code
+          <input id="portal-teacher-code-input" type="password" autocomplete="off" class="portal-auth-input mt-1.5" placeholder="Enter staff access code (e.g. from .env)">
+          <span class="block text-[11px] font-normal text-slate-400 mt-1">Uses <code class="font-mono">TEACHER_ACCESS_CODE</code> configured on the server.</span>
+        </label>
+        <p id="portal-auth-error" class="min-h-5 text-xs text-rose-600" role="alert"></p>
+        <button id="portal-auth-submit" type="submit" class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white py-3 text-sm font-bold transition">Sign in</button>
+      </form>
+      <form id="portal-reset-form" class="hidden space-y-4">
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Account email address
+          <input id="portal-reset-email" type="email" autocomplete="email" required maxlength="254" class="portal-auth-input mt-1.5" placeholder="you@example.com">
+        </label>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Reset code or teacher access code
+          <input id="portal-reset-code" type="text" autocomplete="off" required class="portal-auth-input mt-1.5" placeholder="e.g. A7K9-M2P4 or staff code">
+          <span class="block text-[11px] font-normal text-slate-400 mt-1">Students: ask your teacher for a reset code from the Teacher Portal. Teachers: enter your staff access code.</span>
+        </label>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">New password
+          <input id="portal-reset-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" class="portal-auth-input mt-1.5" placeholder="At least 8 characters">
+        </label>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Confirm new password
+          <input id="portal-reset-confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="128" class="portal-auth-input mt-1.5" placeholder="Repeat new password">
+        </label>
+        <p id="portal-reset-error" class="min-h-5 text-xs text-rose-600" role="alert"></p>
+        <button id="portal-reset-submit" type="submit" class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white py-3 text-sm font-bold transition">Reset password</button>
+        <button id="portal-reset-back" type="button" class="w-full text-center text-xs font-bold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400">Back to sign in</button>
+      </form>
+      <p id="portal-auth-switch-wrap" class="text-center text-xs text-slate-500 dark:text-slate-400 mt-5"><span id="portal-auth-switch-label">New to SmartStudyBuddy?</span>
+        <button id="portal-auth-switch" type="button" class="font-bold text-indigo-600 hover:text-indigo-800 ml-1">Create an account</button>
+      </p>
+      <div id="portal-guest-section">
+        <div class="portal-auth-divider"><span>or</span></div>
+        <button id="portal-guest-btn" type="button" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 py-3 text-sm font-bold transition">Continue as guest</button>
+        <p class="text-center text-[11px] text-slate-400 mt-3">Guest history stays in this browser and is not linked to an account.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Date Script -->
+  <script>
+    (function() {
+      const dateEl = document.getElementById('dashboard-date');
+      if (dateEl) {
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        dateEl.textContent = new Date().toLocaleDateString('en-US', options).toUpperCase();
+      }
+    })();
+  </script>
+
+  <!-- Application Scripts -->
+  <script src="/js/portal.js?v=20261202-cachefix1"></script>
+  <script src="/js/api.js?v=20261202-cachefix1"></script>
+  <script src="/js/progress.js?v=20261202-cachefix1"></script>
+  <script src="/js/assistant.js?v=20261202-cachefix1"></script>
+  <script src="/js/math.js?v=20261202-cachefix1"></script>
+  <script src="/js/language.js?v=20261202-cachefix1"></script>
+  <script src="/js/quiz.js?v=20261202-cachefix1"></script>
+  <script src="/js/evaluator.js?v=20261202-cachefix1"></script>
+  <script src="/js/teacher.js?v=20261202-cachefix1"></script>
+  <script src="/js/app.js?v=20261202-cachefix1"></script>
+</body>
+</html>
