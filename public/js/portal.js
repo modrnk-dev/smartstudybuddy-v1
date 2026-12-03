@@ -122,6 +122,7 @@ const Portal = {
 
   setAuthRole(role) {
     this.authRole = role === 'teacher' ? 'teacher' : 'student';
+    window.App?.syncRolePath(this.authRole);
     const isTeacher = this.authRole === 'teacher';
     const studentBtn = document.getElementById('portal-role-student');
     const teacherBtn = document.getElementById('portal-role-teacher');
@@ -218,6 +219,7 @@ const Portal = {
       if (window.App?.authenticatedStarted) {
         await this.refreshAccountViews();
         if (data.user.role === 'teacher') App.navigateTo('teacher');
+        else App.handleRouteFromHash();
       } else if (window.App) {
         await App.startAuthenticated();
       }

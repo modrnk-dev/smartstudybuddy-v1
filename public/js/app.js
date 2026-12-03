@@ -112,6 +112,14 @@ const App = {
     });
   },
 
+  syncRolePath(role = window.Portal?.user?.role || window.Portal?.authRole) {
+    const canonicalPath = role === 'teacher' ? '/teacher' : '/app';
+    if (window.location.pathname === canonicalPath) return;
+
+    const nextUrl = `${canonicalPath}${window.location.search}${window.location.hash}`;
+    window.history.replaceState(window.history.state, '', nextUrl);
+  },
+
   navigateTo(viewName) {
     const validViews = [
       'dashboard',
@@ -138,6 +146,7 @@ const App = {
       window.Portal.syncSidebarMode();
     }
 
+    this.syncRolePath();
     this.activeView = viewName;
     window.location.hash = viewName;
 
